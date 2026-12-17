@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจัดการเอกสาร OT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body {
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      color: #6b21a8;
+      font-size: 24px;
+      border-bottom: 2px solid #f3e8ff;
+      padding-bottom: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+      background: #faf5ff;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #e9d5ff;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #4c1d95;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 260px;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn-load {
+      background-color: #2563eb;
+      color: #fff;
+    }
+    .btn-load:hover { background-color: #1d4ed8; }
+    .btn-submit {
+      background-color: #7c3aed;
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 16px;
+    }
+    .btn-submit:hover { background-color: #6d28d9; }
+    .btn-submit:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 15px;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+    tr:hover { background-color: #f1f5f9; }
+    .checkbox-cell { text-align: center; width: 60px; }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .status-msg {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      display: none;
+      font-size: 15px;
+    }
+    .status-success { background: #dcfce7; color: #166534; display: block; }
+    .status-error { background: #fee2e2; color: #991b1b; display: block; }
+    .status-loading { background: #e0f2fe; color: #075985; display: block; }
+    .count-badge {
+      font-size: 14px;
+      color: #475569;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ระบบสร้างแบบฟอร์มรายละเอียดการทำงานล่วงเวลา (OT)</h1>
+
+  <!-- ส่วนกรอกข้อมูลเพิ่มเติม -->
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="costCenter">ศูนย์ต้นทุน</label>
+      <input type="text" id="costCenter" placeholder="เช่น C-67-D-...">
+    </div>
+    <div class="form-group">
+      <label for="operator">ผู้ปฏิบัติงาน</label>
+      <input type="text" id="operator" placeholder="ระบุชื่อผู้ปฏิบัติงาน">
+    </div>
+    <div class="form-group">
+      <label for="workDate">วันที่ปฏิบัติงาน</label>
+      <input type="date" id="workDate">
+    </div>
+  </div>
+
+  <!-- แถบเครื่องมือ -->
+  <div class="toolbar">
+    <div>
+      <button class="btn-load" onclick="loadEmployees()">ดึงรายชื่อจากชีต List</button>
+      <span class="count-badge" id="selectedCount" style="margin-left: 12px;">เลือกแล้ว: 0 คน</span>
+    </div>
+    <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง..." oninput="renderTable()">
+  </div>
+
+  <!-- ตารางแสดงรายชื่อ -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="checkbox-cell"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
+          <th>เลขที่ประจำตัว</th>
+          <th>ชื่อ-นามสกุล</th>
+          <th>ตำแหน่ง</th>
+          <th>เบอร์โทรศัพท์</th>
+        </tr>
+      </thead>
+      <tbody id="employeeTableBody">
+        <tr>
+          <td colspan="5" style="text-align:center; color:#64748b; padding: 24px;">
+            กดปุ่ม "ดึงรายชื่อจากชีต List" เพื่อโหลดข้อมูล
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button class="btn-submit" id="submitBtn" onclick="submitOTForm()">สร้างแบบฟอร์ม OT ในชีต cal</button>
+  <div id="statusMsg" class="status-msg"></div>
+</div>
+
+<script>
+  // === วาง Web App URL จาก Google Apps Script ตรงนี้ ===
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxd1f7--BjZR7ZFnqxwrHBOI8O0-yXjwJUa7Hqg30pWEV50T8hwBwIh3b0qSUhuEeyQ/exec';
+
+  let employeesData = [];
+  let selectedIds = new Set();
+
+  // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
+  document.getElementById('workDate').valueAsDate = new Date();
+
+  function showStatus(message, type) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = message;
+    el.className = 'status-msg status-' + type;
+  }
+
+  async function loadEmployees() {
+    if (SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
+      showStatus('กรุณานำ Web App URL จาก Google Apps Script มาใส่ในตัวแปร SCRIPT_URL ในไฟล์ index.html ก่อนครับ', 'error');
+      return;
+    }
+
+    showStatus('กำลังโหลดรายชื่อจากชีต List...', 'loading');
+    try {
+      const response = await fetch(`${SCRIPT_URL}?action=getList`);
+      const result = await response.json();
+
+      if (result.status === 'success') {
+        employeesData = result.data || [];
+        selectedIds.clear();
+        document.getElementById('selectAll').checked = false;
+        updateSelectedCount();
+        renderTable();
+        showStatus(`โหลดข้อมูลสำเร็จทั้งหมด ${employeesData.length} รายชื่อ`, 'success');
+      } else {
+        showStatus('เกิดข้อผิดพลาด: ' + result.message, 'error');
+      }
+    } catch (err) {
+      showStatus('ไม่สามารถเชื่อมต่อกับ Google Sheets ได้: ' + err.message, 'error');
+    }
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('employeeTableBody');
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    const filtered = employeesData.filter(emp => {
+      return String(emp.id).toLowerCase().includes(keyword) ||
+             String(emp.name).toLowerCase().includes(keyword) ||
+             String(emp.position).toLowerCase().includes(keyword) ||
+             String(emp.phone).toLowerCase().includes(keyword);
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding: 20px;">ไม่พบข้อมูลรายชื่อ</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(emp => {
+      const isChecked = selectedIds.has(String(emp.id)) ? 'checked' : '';
+      return `
+        <tr>
+          <td class="checkbox-cell">
+            <input type="checkbox" value="${emp.id}" ${isChecked} onchange="toggleSelect(this)">
+          </td>
+          <td>${emp.id}</td>
+          <td>${emp.name}</td>
+          <td>${emp.position}</td>
+          <td>${emp.phone}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function toggleSelect(checkbox) {
+    const id = String(checkbox.value);
+    if (checkbox.checked) {
+      selectedIds.add(id);
+    } else {
+      selectedIds.delete(id);
+    }
+    updateSelectedCount();
+  }
+
+  function toggleSelectAll(masterCheckbox) {
+    const checkboxes = document.querySelectorAll('#employeeTableBody input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+      cb.checked = masterCheckbox.checked;
+      const id = String(cb.value);
+      if (masterCheckbox.checked) {
+        selectedIds.add(id);
+      } else {
+        selectedIds.delete(id);
+      }
+    });
+    updateSelectedCount();
+  }
+
+  function updateSelectedCount() {
+    document.getElementById('selectedCount').textContent = `เลือกแล้ว: ${selectedIds.size} คน`;
+  }
+
+  async function submitOTForm() {
+    if (SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
+      showStatus('กรุณาใส่ Web App URL ในตัวแปร SCRIPT_URL ก่อนใช้งานครับ', 'error');
+      return;
+    }
+
+    const selectedEmployees = employeesData.filter(emp => selectedIds.has(String(emp.id)));
+    if (selectedEmployees.length === 0) {
+      showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนครับ', 'error');
+      return;
+    }
+
+    const costCenter = document.getElementById('costCenter').value.trim();
+    const operator = document.getElementById('operator').value.trim();
+    const workDate = document.getElementById('workDate').value;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    showStatus('กำลังส่งข้อมูลไปสร้างแบบฟอร์มในชีต cal...', 'loading');
+
+    try {
+      const payload = {
+        action: 'createOTForm',
+        costCenter: costCenter,
+        operator: operator,
+        workDate: workDate,
+        employees: selectedEmployees
+      };
+
+      // ใช้ text/plain เพื่อหลีกเลี่ยงปัญหา CORS preflight กับ Google Apps Script
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      if (result.status === 'success') {
+        showStatus(result.message, 'success');
+      } else {
+        showStatus('เกิดข้อผิดพลาด: ' + result.message, 'error');
+      }
+    } catch (err) {
+      showStatus('ส่งข้อมูลไม่สำเร็จ: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
