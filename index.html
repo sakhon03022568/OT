@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบสร้างแบบฟอร์ม OT แยกรายบุคคล</title>
+  <title>ระบบพิมพ์และสร้างไฟล์ PDF แบบฟอร์ม OT (A4 แนวตั้ง)</title>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
@@ -24,39 +24,44 @@
     button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 600; transition: 0.2s; }
     .btn-load { background-color: #2563eb; color: #fff; }
     .btn-load:hover { background-color: #1d4ed8; }
-    .btn-submit { background-color: #7c3aed; color: #fff; }
-    .btn-submit:hover { background-color: #6d28d9; }
-    .btn-pdf { background-color: #0d9488; color: #fff; }
-    .btn-pdf:hover { background-color: #0f766e; }
+    .btn-print-pdf { background-color: #7c3aed; color: #fff; }
+    .btn-print-pdf:hover { background-color: #6d28d9; }
     button:disabled { background-color: #cbd5e1; cursor: not-allowed; }
     .table-wrapper { overflow-x: auto; border: 1px solid #86efac; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
     th { background-color: #f0fdf4; color: #166534; font-weight: 700; }
     tr:hover { background-color: #f8fafc; }
     .checkbox-cell { text-align: center; width: 55px; }
     input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .salary-input {
+      width: 140px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 14px;
+      text-align: right;
+      background: #fffbeb;
+    }
     .status-msg { margin-top: 14px; padding: 12px 14px; border-radius: 6px; display: none; font-size: 14px; }
     .status-success { background: #dcfce7; color: #166534; display: block; }
     .status-error { background: #fee2e2; color: #991b1b; display: block; }
     .status-loading { background: #e0f2fe; color: #075985; display: block; }
     .count-badge { font-size: 14px; color: #475569; font-weight: 600; }
     .pdf-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-    .pdf-link-btn { display: inline-block; background: #0f766e; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-    .pdf-link-btn:hover { background: #115e59; }
+    .pdf-link-btn { display: inline-block; background: #6d28d9; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    .pdf-link-btn:hover { background: #5b21b6; }
+    .pdf-dl-btn { display: inline-block; background: #0d9488; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    .pdf-dl-btn:hover { background: #0f766e; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>ระบบสร้างแบบฟอร์มรายละเอียดการทำงานล่วงเวลา (OT) แยกชีต</h1>
+  <h1>ระบบพิมพ์และสร้างไฟล์ PDF แบบฟอร์ม OT (A4 แนวตั้ง)</h1>
 
   <h2>1. ข้อมูลที่ต้องกรอกเพิ่มเติม <span class="badge-yellow">สีเหลือง</span></h2>
   <div class="form-grid">
-    <div class="form-group">
-      <label for="salary">อัตราเงินเดือน (ถ้าใช้ค่าร่วมกัน)</label>
-      <input type="text" id="salary" placeholder="เช่น 28,602.00">
-    </div>
     <div class="form-group">
       <label for="empCostCenter">ศูนย์ต้นทุนผู้ปฏิบัติงาน</label>
       <input type="text" id="empCostCenter" placeholder="ระบุศูนย์ต้นทุน">
@@ -111,16 +116,15 @@
     </div>
   </div>
 
-  <h2>2. เลือกรายชื่อพนักงานจากชีต List <span class="badge-green">สีเขียว</span></h2>
+  <h2>2. เลือกรายชื่อพนักงานจากชีต List <span class="badge-green">สีเขียว</span> &amp; กรอกอัตราเงินเดือน <span class="badge-yellow">รายบุคคล</span></h2>
   <div class="toolbar">
     <div class="toolbar-left">
       <button class="btn-load" onclick="loadEmployees()">รีเฟรชรายชื่อ</button>
       <span class="count-badge" id="selectedCount">เลือกแล้ว: 0 คน</span>
     </div>
     <div class="toolbar-right">
-      <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง, แผนก..." oninput="renderTable()">
-      <button class="btn-submit" id="submitBtn" onclick="submitOTSheets()">สร้างชีตแยกตามรายชื่อที่เลือก</button>
-      <button class="btn-pdf" id="pdfBtn" onclick="saveAsPdfA4()">เซฟเป็น PDF (A4 แนวตั้ง)</button>
+      <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง..." oninput="renderTable()">
+      <button class="btn-print-pdf" id="printPdfBtn" onclick="previewAndSavePdfA4()">พิมพ์ / ดูตัวอย่างก่อนพิมพ์และเซฟเป็น PDF</button>
     </div>
   </div>
 
@@ -132,7 +136,7 @@
           <th>เลขที่ประจำตัว</th>
           <th>ชื่อผู้ปฏิบัติงาน</th>
           <th>ตำแหน่ง</th>
-          <th>แผนก</th>
+          <th style="text-align:right;">อัตราเงินเดือน (บาท)</th>
         </tr>
       </thead>
       <tbody id="employeeTableBody">
@@ -165,7 +169,6 @@
 
   function getFormPayload() {
     return {
-      salary: document.getElementById('salary').value.trim(),
       empCostCenter: document.getElementById('empCostCenter').value.trim(),
       respCostCenter: document.getElementById('respCostCenter').value.trim(),
       jobDetail: document.getElementById('jobDetail').value.trim(),
@@ -180,11 +183,6 @@
       clockIn: document.getElementById('clockIn').value,
       clockOut: document.getElementById('clockOut').value
     };
-  }
-
-  function setButtonsDisabled(disabled) {
-    document.getElementById('submitBtn').disabled = disabled;
-    document.getElementById('pdfBtn').disabled = disabled;
   }
 
   async function loadEmployees() {
@@ -208,6 +206,13 @@
     }
   }
 
+  function updateSalary(id, value) {
+    const target = employeesData.find(emp => String(emp.id) === String(id));
+    if (target) {
+      target.salary = value;
+    }
+  }
+
   function renderTable() {
     const tbody = document.getElementById('employeeTableBody');
     const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -216,7 +221,7 @@
       return String(emp.id).toLowerCase().includes(keyword) ||
              String(emp.name).toLowerCase().includes(keyword) ||
              String(emp.position).toLowerCase().includes(keyword) ||
-             String(emp.department).toLowerCase().includes(keyword);
+             String(emp.salary).toLowerCase().includes(keyword);
     });
 
     if (filtered.length === 0) {
@@ -226,6 +231,7 @@
 
     tbody.innerHTML = filtered.map(emp => {
       const isChecked = selectedIds.has(String(emp.id)) ? 'checked' : '';
+      const safeSalary = String(emp.salary || '').replace(/"/g, '&quot;');
       return `
         <tr>
           <td class="checkbox-cell">
@@ -234,7 +240,9 @@
           <td>${emp.id}</td>
           <td>${emp.name}</td>
           <td>${emp.position}</td>
-          <td>${emp.department}</td>
+          <td style="text-align:right;">
+            <input type="text" class="salary-input" value="${safeSalary}" placeholder="กรอกเงินเดือน" oninput="updateSalary('${emp.id}', this.value)">
+          </td>
         </tr>
       `;
     }).join('');
@@ -262,51 +270,17 @@
     document.getElementById('selectedCount').textContent = `เลือกแล้ว: ${selectedIds.size} คน`;
   }
 
-  async function submitOTSheets() {
+  async function previewAndSavePdfA4() {
     const selectedEmployees = employeesData.filter(emp => selectedIds.has(String(emp.id)));
     if (selectedEmployees.length === 0) {
-      showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนครับ', 'error');
+      showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนก่อนครับ', 'error');
       return;
     }
 
-    setButtonsDisabled(true);
+    const btn = document.getElementById('printPdfBtn');
+    btn.disabled = true;
     document.getElementById('pdfLinks').innerHTML = '';
-    showStatus(`กำลังคัดลอกชีต cal และสร้างแบบฟอร์มแยกจำนวน ${selectedEmployees.length} ชีต...`, 'loading');
-
-    try {
-      const response = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'createOTSheets',
-          employees: selectedEmployees,
-          formData: getFormPayload()
-        })
-      });
-
-      const result = await response.json();
-      if (result.status === 'success') {
-        showStatus(result.message, 'success');
-      } else {
-        showStatus('เกิดข้อผิดพลาด: ' + result.message, 'error');
-      }
-    } catch (err) {
-      showStatus('ส่งข้อมูลไม่สำเร็จ: ' + err.message, 'error');
-    } finally {
-      setButtonsDisabled(false);
-    }
-  }
-
-  async function saveAsPdfA4() {
-    const selectedEmployees = employeesData.filter(emp => selectedIds.has(String(emp.id)));
-    if (selectedEmployees.length === 0) {
-      showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนก่อนเซฟเป็น PDF ครับ', 'error');
-      return;
-    }
-
-    setButtonsDisabled(true);
-    document.getElementById('pdfLinks').innerHTML = '';
-    showStatus(`กำลังสร้างไฟล์ PDF ขนาด A4 แนวตั้ง จำนวน ${selectedEmployees.length} ไฟล์...`, 'loading');
+    showStatus(`กำลังเตรียมตัวอย่างและสร้างไฟล์ PDF ขนาด A4 แนวตั้ง จำนวน ${selectedEmployees.length} ไฟล์...`, 'loading');
 
     try {
       const response = await fetch(SCRIPT_URL, {
@@ -322,17 +296,24 @@
       const result = await response.json();
       if (result.status === 'success') {
         showStatus(result.message, 'success');
+        const pdfs = result.pdfs || [];
         const linksContainer = document.getElementById('pdfLinks');
-        linksContainer.innerHTML = (result.pdfs || []).map(pdf =>
-          `<a class="pdf-link-btn" href="${pdf.url}" target="_blank" rel="noopener">ดาวน์โหลด: ${pdf.name}</a>`
-        ).join('');
+        linksContainer.innerHTML = pdfs.map(pdf => `
+          <a class="pdf-link-btn" href="${pdf.previewUrl}" target="_blank" rel="noopener">ดูตัวอย่างก่อนพิมพ์: ${pdf.name}</a>
+          <a class="pdf-dl-btn" href="${pdf.downloadUrl}" target="_blank" rel="noopener">เซฟ PDF: ${pdf.name}</a>
+        `).join('');
+
+        // เปิดหน้าต่างตัวอย่างก่อนพิมพ์ของไฟล์แรกให้อัตโนมัติ (ถ้าเบราว์เซอร์ไม่บล็อกป๊อปอัป)
+        if (pdfs.length > 0) {
+          window.open(pdfs[0].previewUrl, '_blank', 'noopener');
+        }
       } else {
         showStatus('เกิดข้อผิดพลาด: ' + result.message, 'error');
       }
     } catch (err) {
       showStatus('สร้าง PDF ไม่สำเร็จ: ' + err.message, 'error');
     } finally {
-      setButtonsDisabled(false);
+      btn.disabled = false;
     }
   }
 
