@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
     body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-    .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 24px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 24px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; color: #6b21a8; font-size: 24px; border-bottom: 2px solid #f3e8ff; padding-bottom: 12px; }
     h2 { font-size: 17px; color: #4c1d95; margin: 18px 0 10px; }
     .badge-yellow { background: #fef08a; color: #854d0e; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
@@ -18,13 +18,17 @@
     .form-group input { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
     .form-group.full-width { grid-column: 1 / -1; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .search-box { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; width: 260px; font-size: 14px; }
-    button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 18px; font-size: 15px; font-weight: 600; transition: 0.2s; }
+    .toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .toolbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .search-box { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; width: 240px; font-size: 14px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 600; transition: 0.2s; }
     .btn-load { background-color: #2563eb; color: #fff; }
     .btn-load:hover { background-color: #1d4ed8; }
-    .btn-submit { background-color: #7c3aed; color: #fff; width: 100%; padding: 13px; font-size: 16px; margin-top: 18px; }
+    .btn-submit { background-color: #7c3aed; color: #fff; }
     .btn-submit:hover { background-color: #6d28d9; }
-    .btn-submit:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+    .btn-pdf { background-color: #0d9488; color: #fff; }
+    .btn-pdf:hover { background-color: #0f766e; }
+    button:disabled { background-color: #cbd5e1; cursor: not-allowed; }
     .table-wrapper { overflow-x: auto; border: 1px solid #86efac; border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; min-width: 600px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
@@ -36,7 +40,10 @@
     .status-success { background: #dcfce7; color: #166534; display: block; }
     .status-error { background: #fee2e2; color: #991b1b; display: block; }
     .status-loading { background: #e0f2fe; color: #075985; display: block; }
-    .count-badge { font-size: 14px; color: #475569; font-weight: 600; margin-left: 10px; }
+    .count-badge { font-size: 14px; color: #475569; font-weight: 600; }
+    .pdf-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .pdf-link-btn { display: inline-block; background: #0f766e; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    .pdf-link-btn:hover { background: #115e59; }
   </style>
 </head>
 <body>
@@ -106,11 +113,15 @@
 
   <h2>2. เลือกรายชื่อพนักงานจากชีต List <span class="badge-green">สีเขียว</span></h2>
   <div class="toolbar">
-    <div>
-      <button class="btn-load" onclick="loadEmployees()">ดึงรายชื่อจากชีต List</button>
+    <div class="toolbar-left">
+      <button class="btn-load" onclick="loadEmployees()">รีเฟรชรายชื่อ</button>
       <span class="count-badge" id="selectedCount">เลือกแล้ว: 0 คน</span>
     </div>
-    <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง, แผนก..." oninput="renderTable()">
+    <div class="toolbar-right">
+      <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง, แผนก..." oninput="renderTable()">
+      <button class="btn-submit" id="submitBtn" onclick="submitOTSheets()">สร้างชีตแยกตามรายชื่อที่เลือก</button>
+      <button class="btn-pdf" id="pdfBtn" onclick="saveAsPdfA4()">เซฟเป็น PDF (A4 แนวตั้ง)</button>
+    </div>
   </div>
 
   <div class="table-wrapper">
@@ -127,19 +138,18 @@
       <tbody id="employeeTableBody">
         <tr>
           <td colspan="5" style="text-align:center; color:#64748b; padding: 24px;">
-            กดปุ่ม "ดึงรายชื่อจากชีต List" เพื่อโหลดข้อมูล
+            กำลังโหลดรายชื่อทั้งหมดจากชีต List...
           </td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <button class="btn-submit" id="submitBtn" onclick="submitOTSheets()">สร้างชีตแยกตามรายชื่อที่เลือก</button>
   <div id="statusMsg" class="status-msg"></div>
+  <div id="pdfLinks" class="pdf-links"></div>
 </div>
 
 <script>
-  // === วาง Web App URL จาก Google Apps Script ตรงนี้ ===
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxd1f7--BjZR7ZFnqxwrHBOI8O0-yXjwJUa7Hqg30pWEV50T8hwBwIh3b0qSUhuEeyQ/exec';
 
   let employeesData = [];
@@ -153,12 +163,31 @@
     el.className = 'status-msg status-' + type;
   }
 
-  async function loadEmployees() {
-    if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbxd1f7--BjZR7ZFnqxwrHBOI8O0-yXjwJUa7Hqg30pWEV50T8hwBwIh3b0qSUhuEeyQ/exec') {
-      showStatus('กรุณานำ Web App URL จาก Google Apps Script มาใส่ในตัวแปร SCRIPT_URL ก่อนครับ', 'error');
-      return;
-    }
+  function getFormPayload() {
+    return {
+      salary: document.getElementById('salary').value.trim(),
+      empCostCenter: document.getElementById('empCostCenter').value.trim(),
+      respCostCenter: document.getElementById('respCostCenter').value.trim(),
+      jobDetail: document.getElementById('jobDetail').value.trim(),
+      wbs: document.getElementById('wbs').value.trim(),
+      network: document.getElementById('network').value.trim(),
+      orderNo: document.getElementById('orderNo').value.trim(),
+      orderDate: document.getElementById('orderDate').value,
+      orderRef: document.getElementById('orderRef').value.trim(),
+      workDate: document.getElementById('workDate').value,
+      timeFrom: document.getElementById('timeFrom').value,
+      timeTo: document.getElementById('timeTo').value,
+      clockIn: document.getElementById('clockIn').value,
+      clockOut: document.getElementById('clockOut').value
+    };
+  }
 
+  function setButtonsDisabled(disabled) {
+    document.getElementById('submitBtn').disabled = disabled;
+    document.getElementById('pdfBtn').disabled = disabled;
+  }
+
+  async function loadEmployees() {
     showStatus('กำลังโหลดรายชื่อจากชีต List...', 'loading');
     try {
       const response = await fetch(`${SCRIPT_URL}?action=getList`);
@@ -234,36 +263,14 @@
   }
 
   async function submitOTSheets() {
-    if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbxd1f7--BjZR7ZFnqxwrHBOI8O0-yXjwJUa7Hqg30pWEV50T8hwBwIh3b0qSUhuEeyQ/exec') {
-      showStatus('กรุณาใส่ Web App URL ในตัวแปร SCRIPT_URL ก่อนใช้งานครับ', 'error');
-      return;
-    }
-
     const selectedEmployees = employeesData.filter(emp => selectedIds.has(String(emp.id)));
     if (selectedEmployees.length === 0) {
       showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนครับ', 'error');
       return;
     }
 
-    const formData = {
-      salary: document.getElementById('salary').value.trim(),
-      empCostCenter: document.getElementById('empCostCenter').value.trim(),
-      respCostCenter: document.getElementById('respCostCenter').value.trim(),
-      jobDetail: document.getElementById('jobDetail').value.trim(),
-      wbs: document.getElementById('wbs').value.trim(),
-      network: document.getElementById('network').value.trim(),
-      orderNo: document.getElementById('orderNo').value.trim(),
-      orderDate: document.getElementById('orderDate').value,
-      orderRef: document.getElementById('orderRef').value.trim(),
-      workDate: document.getElementById('workDate').value,
-      timeFrom: document.getElementById('timeFrom').value,
-      timeTo: document.getElementById('timeTo').value,
-      clockIn: document.getElementById('clockIn').value,
-      clockOut: document.getElementById('clockOut').value
-    };
-
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
+    setButtonsDisabled(true);
+    document.getElementById('pdfLinks').innerHTML = '';
     showStatus(`กำลังคัดลอกชีต cal และสร้างแบบฟอร์มแยกจำนวน ${selectedEmployees.length} ชีต...`, 'loading');
 
     try {
@@ -273,7 +280,7 @@
         body: JSON.stringify({
           action: 'createOTSheets',
           employees: selectedEmployees,
-          formData: formData
+          formData: getFormPayload()
         })
       });
 
@@ -286,9 +293,50 @@
     } catch (err) {
       showStatus('ส่งข้อมูลไม่สำเร็จ: ' + err.message, 'error');
     } finally {
-      btn.disabled = false;
+      setButtonsDisabled(false);
     }
   }
+
+  async function saveAsPdfA4() {
+    const selectedEmployees = employeesData.filter(emp => selectedIds.has(String(emp.id)));
+    if (selectedEmployees.length === 0) {
+      showStatus('กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนก่อนเซฟเป็น PDF ครับ', 'error');
+      return;
+    }
+
+    setButtonsDisabled(true);
+    document.getElementById('pdfLinks').innerHTML = '';
+    showStatus(`กำลังสร้างไฟล์ PDF ขนาด A4 แนวตั้ง จำนวน ${selectedEmployees.length} ไฟล์...`, 'loading');
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'exportPdfA4Portrait',
+          employees: selectedEmployees,
+          formData: getFormPayload()
+        })
+      });
+
+      const result = await response.json();
+      if (result.status === 'success') {
+        showStatus(result.message, 'success');
+        const linksContainer = document.getElementById('pdfLinks');
+        linksContainer.innerHTML = (result.pdfs || []).map(pdf =>
+          `<a class="pdf-link-btn" href="${pdf.url}" target="_blank" rel="noopener">ดาวน์โหลด: ${pdf.name}</a>`
+        ).join('');
+      } else {
+        showStatus('เกิดข้อผิดพลาด: ' + result.message, 'error');
+      }
+    } catch (err) {
+      showStatus('สร้าง PDF ไม่สำเร็จ: ' + err.message, 'error');
+    } finally {
+      setButtonsDisabled(false);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', loadEmployees);
 </script>
 
 </body>
