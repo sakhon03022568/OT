@@ -3,182 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบจัดการเอกสาร OT</title>
+  <title>ระบบสร้างแบบฟอร์ม OT แยกรายบุคคล</title>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
-    body {
-      background-color: #f4f6f9;
-      margin: 0;
-      padding: 20px;
-      color: #333;
-    }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 24px 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    }
-    h1 {
-      margin-top: 0;
-      color: #6b21a8;
-      font-size: 24px;
-      border-bottom: 2px solid #f3e8ff;
-      padding-bottom: 12px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-      background: #faf5ff;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid #e9d5ff;
-    }
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 14px;
-      color: #4c1d95;
-    }
-    .form-group input {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 15px;
-    }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .search-box {
-      padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      width: 260px;
-      font-size: 14px;
-    }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 18px;
-      font-size: 15px;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-    .btn-load {
-      background-color: #2563eb;
-      color: #fff;
-    }
+    body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 24px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; color: #6b21a8; font-size: 24px; border-bottom: 2px solid #f3e8ff; padding-bottom: 12px; }
+    h2 { font-size: 17px; color: #4c1d95; margin: 18px 0 10px; }
+    .badge-yellow { background: #fef08a; color: #854d0e; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: #bbf7d0; color: #166534; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; background: #fefce8; padding: 16px; border-radius: 8px; border: 1px solid #fde047; margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; color: #713f12; }
+    .form-group input { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .search-box { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; width: 260px; font-size: 14px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 18px; font-size: 15px; font-weight: 600; transition: 0.2s; }
+    .btn-load { background-color: #2563eb; color: #fff; }
     .btn-load:hover { background-color: #1d4ed8; }
-    .btn-submit {
-      background-color: #7c3aed;
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      margin-top: 16px;
-    }
+    .btn-submit { background-color: #7c3aed; color: #fff; width: 100%; padding: 13px; font-size: 16px; margin-top: 18px; }
     .btn-submit:hover { background-color: #6d28d9; }
-    .btn-submit:disabled {
-      background-color: #cbd5e1;
-      cursor: not-allowed;
-    }
-    .table-wrapper {
-      overflow-x: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 600px;
-    }
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 15px;
-    }
-    th {
-      background-color: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-    }
-    tr:hover { background-color: #f1f5f9; }
-    .checkbox-cell { text-align: center; width: 60px; }
-    input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-    }
-    .status-msg {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      display: none;
-      font-size: 15px;
-    }
+    .btn-submit:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+    .table-wrapper { overflow-x: auto; border: 1px solid #86efac; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background-color: #f0fdf4; color: #166534; font-weight: 700; }
+    tr:hover { background-color: #f8fafc; }
+    .checkbox-cell { text-align: center; width: 55px; }
+    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .status-msg { margin-top: 14px; padding: 12px 14px; border-radius: 6px; display: none; font-size: 14px; }
     .status-success { background: #dcfce7; color: #166534; display: block; }
     .status-error { background: #fee2e2; color: #991b1b; display: block; }
     .status-loading { background: #e0f2fe; color: #075985; display: block; }
-    .count-badge {
-      font-size: 14px;
-      color: #475569;
-      font-weight: 600;
-    }
+    .count-badge { font-size: 14px; color: #475569; font-weight: 600; margin-left: 10px; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>ระบบสร้างแบบฟอร์มรายละเอียดการทำงานล่วงเวลา (OT)</h1>
+  <h1>ระบบสร้างแบบฟอร์มรายละเอียดการทำงานล่วงเวลา (OT) แยกชีต</h1>
 
-  <!-- ส่วนกรอกข้อมูลเพิ่มเติม -->
+  <h2>1. ข้อมูลที่ต้องกรอกเพิ่มเติม <span class="badge-yellow">สีเหลือง</span></h2>
   <div class="form-grid">
     <div class="form-group">
-      <label for="costCenter">ศูนย์ต้นทุน</label>
-      <input type="text" id="costCenter" placeholder="เช่น C-67-D-...">
+      <label for="salary">อัตราเงินเดือน (ถ้าใช้ค่าร่วมกัน)</label>
+      <input type="text" id="salary" placeholder="เช่น 28,602.00">
     </div>
     <div class="form-group">
-      <label for="operator">ผู้ปฏิบัติงาน</label>
-      <input type="text" id="operator" placeholder="ระบุชื่อผู้ปฏิบัติงาน">
+      <label for="empCostCenter">ศูนย์ต้นทุนผู้ปฏิบัติงาน</label>
+      <input type="text" id="empCostCenter" placeholder="ระบุศูนย์ต้นทุน">
     </div>
     <div class="form-group">
-      <label for="workDate">วันที่ปฏิบัติงาน</label>
+      <label for="respCostCenter">ศูนย์ต้นทุนผู้รับผิดชอบค่าใช้จ่าย</label>
+      <input type="text" id="respCostCenter" placeholder="ระบุศูนย์ต้นทุน">
+    </div>
+    <div class="form-group full-width">
+      <label for="jobDetail">งาน</label>
+      <input type="text" id="jobDetail" placeholder="ระบุชื่องาน/รายละเอียด">
+    </div>
+    <div class="form-group">
+      <label for="wbs">เลขที่ WBS</label>
+      <input type="text" id="wbs" placeholder="เช่น C-67-D-...">
+    </div>
+    <div class="form-group">
+      <label for="network">โครงข่าย (NETWORK) / กิจกรรม</label>
+      <input type="text" id="network" placeholder="ระบุโครงข่าย/กิจกรรม">
+    </div>
+    <div class="form-group">
+      <label for="orderNo">เลขที่ใบสั่งซ่อม</label>
+      <input type="text" id="orderNo" placeholder="ระบุเลขที่ใบสั่งซ่อม">
+    </div>
+    <div class="form-group">
+      <label for="orderDate">คำสั่งอนุมัติ ลงวันที่</label>
+      <input type="date" id="orderDate">
+    </div>
+    <div class="form-group">
+      <label for="orderRef">คำสั่งอนุมัติ ที่</label>
+      <input type="text" id="orderRef" placeholder="ระบุเลขที่คำสั่ง">
+    </div>
+    <div class="form-group">
+      <label for="workDate">วัน/เดือน/ปี ปฏิบัติงาน</label>
       <input type="date" id="workDate">
+    </div>
+    <div class="form-group">
+      <label for="timeFrom">เวลาปฏิบัติงาน (จาก)</label>
+      <input type="time" id="timeFrom">
+    </div>
+    <div class="form-group">
+      <label for="timeTo">เวลาปฏิบัติงาน (ถึง)</label>
+      <input type="time" id="timeTo">
+    </div>
+    <div class="form-group">
+      <label for="clockIn">เวลาเข้าสำนักงาน</label>
+      <input type="time" id="clockIn">
+    </div>
+    <div class="form-group">
+      <label for="clockOut">เวลาออกสำนักงาน</label>
+      <input type="time" id="clockOut">
     </div>
   </div>
 
-  <!-- แถบเครื่องมือ -->
+  <h2>2. เลือกรายชื่อพนักงานจากชีต List <span class="badge-green">สีเขียว</span></h2>
   <div class="toolbar">
     <div>
       <button class="btn-load" onclick="loadEmployees()">ดึงรายชื่อจากชีต List</button>
-      <span class="count-badge" id="selectedCount" style="margin-left: 12px;">เลือกแล้ว: 0 คน</span>
+      <span class="count-badge" id="selectedCount">เลือกแล้ว: 0 คน</span>
     </div>
-    <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง..." oninput="renderTable()">
+    <input type="text" class="search-box" id="searchInput" placeholder="ค้นหาชื่อ, เลขที่ประจำตัว, ตำแหน่ง, แผนก..." oninput="renderTable()">
   </div>
 
-  <!-- ตารางแสดงรายชื่อ -->
   <div class="table-wrapper">
     <table>
       <thead>
         <tr>
           <th class="checkbox-cell"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
           <th>เลขที่ประจำตัว</th>
-          <th>ชื่อ-นามสกุล</th>
+          <th>ชื่อผู้ปฏิบัติงาน</th>
           <th>ตำแหน่ง</th>
-          <th>เบอร์โทรศัพท์</th>
+          <th>แผนก</th>
         </tr>
       </thead>
       <tbody id="employeeTableBody">
@@ -191,7 +134,7 @@
     </table>
   </div>
 
-  <button class="btn-submit" id="submitBtn" onclick="submitOTForm()">สร้างแบบฟอร์ม OT ในชีต cal</button>
+  <button class="btn-submit" id="submitBtn" onclick="submitOTSheets()">สร้างชีตแยกตามรายชื่อที่เลือก</button>
   <div id="statusMsg" class="status-msg"></div>
 </div>
 
@@ -202,7 +145,6 @@
   let employeesData = [];
   let selectedIds = new Set();
 
-  // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
   document.getElementById('workDate').valueAsDate = new Date();
 
   function showStatus(message, type) {
@@ -212,8 +154,8 @@
   }
 
   async function loadEmployees() {
-    if (SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
-      showStatus('กรุณานำ Web App URL จาก Google Apps Script มาใส่ในตัวแปร SCRIPT_URL ในไฟล์ index.html ก่อนครับ', 'error');
+    if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbxd1f7--BjZR7ZFnqxwrHBOI8O0-yXjwJUa7Hqg30pWEV50T8hwBwIh3b0qSUhuEeyQ/exec') {
+      showStatus('กรุณานำ Web App URL จาก Google Apps Script มาใส่ในตัวแปร SCRIPT_URL ก่อนครับ', 'error');
       return;
     }
 
@@ -245,7 +187,7 @@
       return String(emp.id).toLowerCase().includes(keyword) ||
              String(emp.name).toLowerCase().includes(keyword) ||
              String(emp.position).toLowerCase().includes(keyword) ||
-             String(emp.phone).toLowerCase().includes(keyword);
+             String(emp.department).toLowerCase().includes(keyword);
     });
 
     if (filtered.length === 0) {
@@ -263,7 +205,7 @@
           <td>${emp.id}</td>
           <td>${emp.name}</td>
           <td>${emp.position}</td>
-          <td>${emp.phone}</td>
+          <td>${emp.department}</td>
         </tr>
       `;
     }).join('');
@@ -271,11 +213,8 @@
 
   function toggleSelect(checkbox) {
     const id = String(checkbox.value);
-    if (checkbox.checked) {
-      selectedIds.add(id);
-    } else {
-      selectedIds.delete(id);
-    }
+    if (checkbox.checked) selectedIds.add(id);
+    else selectedIds.delete(id);
     updateSelectedCount();
   }
 
@@ -284,11 +223,8 @@
     checkboxes.forEach(cb => {
       cb.checked = masterCheckbox.checked;
       const id = String(cb.value);
-      if (masterCheckbox.checked) {
-        selectedIds.add(id);
-      } else {
-        selectedIds.delete(id);
-      }
+      if (masterCheckbox.checked) selectedIds.add(id);
+      else selectedIds.delete(id);
     });
     updateSelectedCount();
   }
@@ -297,7 +233,7 @@
     document.getElementById('selectedCount').textContent = `เลือกแล้ว: ${selectedIds.size} คน`;
   }
 
-  async function submitOTForm() {
+  async function submitOTSheets() {
     if (SCRIPT_URL === 'YOUR_WEB_APP_URL_HERE') {
       showStatus('กรุณาใส่ Web App URL ในตัวแปร SCRIPT_URL ก่อนใช้งานครับ', 'error');
       return;
@@ -309,28 +245,36 @@
       return;
     }
 
-    const costCenter = document.getElementById('costCenter').value.trim();
-    const operator = document.getElementById('operator').value.trim();
-    const workDate = document.getElementById('workDate').value;
+    const formData = {
+      salary: document.getElementById('salary').value.trim(),
+      empCostCenter: document.getElementById('empCostCenter').value.trim(),
+      respCostCenter: document.getElementById('respCostCenter').value.trim(),
+      jobDetail: document.getElementById('jobDetail').value.trim(),
+      wbs: document.getElementById('wbs').value.trim(),
+      network: document.getElementById('network').value.trim(),
+      orderNo: document.getElementById('orderNo').value.trim(),
+      orderDate: document.getElementById('orderDate').value,
+      orderRef: document.getElementById('orderRef').value.trim(),
+      workDate: document.getElementById('workDate').value,
+      timeFrom: document.getElementById('timeFrom').value,
+      timeTo: document.getElementById('timeTo').value,
+      clockIn: document.getElementById('clockIn').value,
+      clockOut: document.getElementById('clockOut').value
+    };
 
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    showStatus('กำลังส่งข้อมูลไปสร้างแบบฟอร์มในชีต cal...', 'loading');
+    showStatus(`กำลังคัดลอกชีต cal และสร้างแบบฟอร์มแยกจำนวน ${selectedEmployees.length} ชีต...`, 'loading');
 
     try {
-      const payload = {
-        action: 'createOTForm',
-        costCenter: costCenter,
-        operator: operator,
-        workDate: workDate,
-        employees: selectedEmployees
-      };
-
-      // ใช้ text/plain เพื่อหลีกเลี่ยงปัญหา CORS preflight กับ Google Apps Script
       const response = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          action: 'createOTSheets',
+          employees: selectedEmployees,
+          formData: formData
+        })
       });
 
       const result = await response.json();
